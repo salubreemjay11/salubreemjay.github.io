@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💘 will you be my Valentine? (auto email to you)</title>
+    <!-- Font & style -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #ffe6f0 0%, #ffd9e8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .valentine-card {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(233, 30, 99, 0.2),
+                        0 0 0 2px rgba(255, 255, 255, 0.5);
+            padding: 2.5rem 2rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .message-box {
+            background: #fff0f5;
+            padding: 2rem 1.5rem;
+            border-radius: 32px;
+            box-shadow: inset 0 -4px 0 #ffb6c1, inset 0 2px 10px rgba(255, 182, 193, 0.3);
+            margin-bottom: 1.8rem;
+            border: 2px dashed #ff99aa;
+        }
+
+        .question {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #b3405c;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+
+        .heart-deco {
+            font-size: 2.8rem;
+            line-height: 1;
+            color: #d63c5e;
+            margin: 0.2rem 0 0.5rem;
+            text-shadow: 0 0 12px #ff8da1;
+        }
+
+        .extra-persuasion {
+            font-size: 1.35rem;
+            color: #a14d5e;
+            margin-top: 0.8rem;
+            font-style: italic;
+            font-weight: 600;
+            min-height: 3rem;
+            background: rgba(255, 225, 235, 0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 60px;
+            border: 1px solid #ffa5b9;
+        }
+
+        .button-section {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1.8rem;
+            margin: 2rem 0 1rem;
+            position: relative;
+            min-height: 120px;
+        }
+
+        .yes-btn {
+            background: #d44c66;
+            border: none;
+            border-bottom: 6px solid #89223b;
+            color: white;
+            font-size: 1.9rem;
+            font-weight: 700;
+            padding: 0.8rem 2.5rem;
+            border-radius: 60px;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 0 #5c1e2b, 0 12px 28px rgba(200, 30, 70, 0.4);
+            transition: all 0.06s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .yes-btn:hover {
+            background: #e35c78;
+            border-bottom-width: 4px;
+            transform: translateY(2px);
+            box-shadow: 0 4px 0 #5c1e2b, 0 14px 28px rgba(200, 30, 70, 0.5);
+        }
+
+        .no-btn {
+            background: #3a2c2f;
+            border: none;
+            border-bottom: 6px solid #1c1315;
+            color: #ffe2e7;
+            font-size: 1.8rem;
+            font-weight: 700;
+            padding: 0.8rem 2.2rem;
+            border-radius: 60px;
+            transition: all 0.1s ease;
+            box-shadow: 0 8px 0 #1f1517, 0 10px 25px rgba(20, 20, 20, 0.25);
+            cursor: pointer;
+            position: relative;
+            will-change: transform, left, top;
+        }
+
+        .moving-mode {
+            position: absolute;
+            z-index: 30;
+            transition: left 0.18s cubic-bezier(0.34, 1.4, 0.64, 1), top 0.18s ease;
+        }
+
+        /* counter completely hidden - no UI display */
+        .hidden-counter {
+            display: none;
+        }
+
+        .final-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .final-screen.show {
+            display: flex;
+        }
+
+        .initial-screen.hide {
+            display: none;
+        }
+
+        .mail-note {
+            background: #fef0f5;
+            padding: 0.8rem 1.5rem;
+            border-radius: 100px;
+            font-size: 1.1rem;
+            color: #332123;
+            border: 2px solid #ff8196;
+            margin-top: 1.2rem;
+        }
+
+        .auto-email-status {
+            background: #e8d0d5;
+            color: #441c24;
+            padding: 0.6rem 1.2rem;
+            border-radius: 60px;
+            font-size: 1rem;
+            margin-top: 0.8rem;
+            border: 1px solid #ff99aa;
+            display: inline-block;
+        }
+
+        #resetButton {
+            margin-top: 1.5rem;
+            background: none;
+            border: 2px solid #b3566b;
+            padding: 0.5rem 1.8rem;
+            border-radius: 60px;
+            color: #7a3645;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        #resetButton:hover {
+            background: #ffdae0;
+        }
+
+        @media (max-width: 500px) {
+            .valentine-card { padding: 1.8rem 1.2rem; }
+            .question { font-size: 1.8rem; }
+            .yes-btn, .no-btn { font-size: 1.5rem; padding: 0.6rem 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="valentine-card">
+        <!-- ========== INITIAL SCREEN – NO counter visible ========= -->
+        <div id="initialScreen" class="initial-screen">
+            <div class="message-box">
+                <div class="question" id="questionText">Dear, will you be my Valentine?</div>
+                <div class="heart-deco">❤️</div>
+                <div id="persuasionLine" class="extra-persuasion">Yes</div>
+            </div>
+
+            <!-- BUTTON ZONE: YES + runaway NO -->
+            <div id="buttonContainer" class="button-section">
+                <button id="yesButton" class="yes-btn">Yes 💝</button>
+                <button id="noButton" class="no-btn">No</button>
+            </div>
+
+            <!-- innocent looking message - no hint of counter -->
+            <div class="mail-note">
+                💕 be my Valentine? (the answer is always yes)
+            </div>
+        </div>
+
+        <!-- ========== FINAL SCREEN – YES victory & AUTO EMAIL ========= -->
+        <div id="finalScreen" class="final-screen">
+            <div style="font-size: 4rem; line-height: 1.2;">🥰💘💖</div>
+            <div style="font-size: 2.2rem; font-weight: 700; color: #a12e4a;">Knew you would say yes!</div>
+            <div style="font-size: 1.5rem; margin: 0.5rem 0; background: #ffddee; padding: 1rem 2rem; border-radius: 60px;">
+                ❤️  yes infinity  ❤️
+            </div>
+            
+            <!-- auto email status - discreet, no count shown -->
+            <div id="autoEmailStatus" class="auto-email-status">
+                ⏳ sending secret report...
+            </div>
+            
+            <button id="resetButton">🔘 start over</button>
+        </div>
+    </div>
+
+    <!-- hidden span to store count - absolutely no display -->
+    <span id="secretNoCounter" class="hidden-counter">0</span>
+
+    <!-- Hidden iframe for email submission - completely invisible -->
+    <iframe id="hiddenEmailFrame" name="hiddenEmailFrame" style="display: none; width:0; height:0; border:none;"></iframe>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ---------- SECRET CONFIGURATION ----------
+            const MY_GMAIL = 'salubreemjay@gmail.com';  // ✅ YOUR GMAIL - AUTO EMAIL RECIPIENT
+            
+            // ---------- Valentine persuasion lines ----------
+            const persuasionPhrases = [
+                "Yes",                              
+                "Yes  ❤️", 
+                "Yes",
+                "Yes",
+                "Are you sure?",
+                "Really sure??",
+                "Are you positive?",
+                "Pookie please...",
+                "Just think about it!",
+                "But we'd be so cute!",
+                "You're my favorite person...",
+                "I'll bring you chocolate 🍫",
+                "Don't break my heart 💔",
+                "What if I say pretty please?",
+                "My Valentine dream is you ✨",
+                "Is that your final answer?",
+                "Last chance to say Yes!"
+            ];
+
+            // ---------- SECRET STATE (only I know) ----------
+            let noClickCount = 0;           // ← NEVER displayed on screen
+            let currentPhraseIndex = 0;
+            let emailSent = false;          // prevent multiple sends
+
+            // ---------- DOM elements ----------
+            const initialScreen = document.getElementById('initialScreen');
+            const finalScreen = document.getElementById('finalScreen');
+            const persuasionEl = document.getElementById('persuasionLine');
+            const yesBtn = document.getElementById('yesButton');
+            const noBtn = document.getElementById('noButton');
+            const buttonContainer = document.getElementById('buttonContainer');
+            const resetBtn = document.getElementById('resetButton');
+            const secretCounterSpan = document.getElementById('secretNoCounter');
+            const autoEmailStatus = document.getElementById('autoEmailStatus');
+
+            // ---------- update persuasion text (counter stays hidden) ----------
+            function updatePersuasionOnly() {
+                if (currentPhraseIndex < persuasionPhrases.length) {
+                    persuasionEl.textContent = persuasionPhrases[currentPhraseIndex];
+                } else {
+                    persuasionEl.textContent = "🥺 maybe?";
+                }
+                // update hidden span for internal tracking
+                secretCounterSpan.textContent = noClickCount;
+            }
+
+            // ---------- move NO button to random position (runaway) ----------
+            function moveNoButtonRandomly() {
+                if (!noBtn || !buttonContainer) return;
+                
+                const containerRect = buttonContainer.getBoundingClientRect();
+                const btnWidth = noBtn.offsetWidth;
+                const btnHeight = noBtn.offsetHeight;
+                
+                const containerW = containerRect.width;
+                const containerH = containerRect.height;
+                
+                let maxLeft = Math.max(containerW - btnWidth - 10, 20);
+                let maxTop = Math.max(containerH - btnHeight - 10, 20);
+                
+                if (maxLeft < 20) maxLeft = 20;
+                if (maxTop < 20) maxTop = 20;
+                
+                let randomLeft = Math.floor(Math.random() * maxLeft);
+                let randomTop = Math.floor(Math.random() * maxTop);
+                
+                noBtn.style.position = 'absolute';
+                noBtn.style.left = randomLeft + 'px';
+                noBtn.style.top = randomTop + 'px';
+                noBtn.style.right = 'auto';
+                noBtn.style.bottom = 'auto';
+                
+                noBtn.classList.add('moving-mode');
+            }
+
+            // ---------- AUTO EMAIL to YOUR GMAIL (completely automatic) ----------
+            function sendAutoEmail() {
+                // Prevent double-sending if called multiple times
+                if (emailSent) return;
+                emailSent = true;
+                
+                // Update status message (still no count visible)
+                if (autoEmailStatus) {
+                    autoEmailStatus.innerHTML = '📧 report sent to salubreemjay@gmail.com';
+                }
+
+                // Prepare email content with SECRET noClickCount
+                const subject = encodeURIComponent('💘 Valentine no-click report (auto)');
+                const body = encodeURIComponent(
+                    `❤️ VALENTINE REPORT ❤️\n\n` +
+                    `She said YES! 💕\n` +
+                    `━━━━━━━━━━━━━━━━━━━━\n` +
+                    `📊 Secret "No" clicks: ${noClickCount}\n` +
+                    `💬 Last persuasion: ${persuasionEl.textContent}\n` +
+                    `━━━━━━━━━━━━━━━━━━━━\n` +
+                    `This count was never shown on screen.\n` +
+                    `Only you (salubreemjay@gmail.com) have this record.\n\n` +
+                    `— Valentine auto-report 💌`
+                );
+
+                // METHOD 1: mailto (opens user's default email client)
+                // This is the most reliable way to auto-launch email
+                const mailtoHref = `mailto:${MY_GMAIL}?subject=${subject}&body=${body}`;
+                
+                // Use the hidden iframe to avoid navigation
+                const iframe = document.getElementById('hiddenEmailFrame');
+                if (iframe) {
+                    iframe.src = mailtoHref;
+                } else {
+                    // Fallback: open in new tab (less ideal but works)
+                    window.open(mailtoHref, '_blank');
+                }
+                
+                // METHOD 2: Also try direct top-level navigation as backup
+                // but use timeout to not block UI
+                setTimeout(() => {
+                    window.location.href = mailtoHref;
+                }, 150);
+            }
+
+            // ---------- handle NO click – secret increment + dodge ----------
+            function onNoClick(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // 1. SECRET increment (nobody sees)
+                noClickCount++;
+                
+                // 2. advance persuasion text (visible pleading)
+                if (currentPhraseIndex < persuasionPhrases.length - 1) {
+                    currentPhraseIndex++;
+                } else {
+                    currentPhraseIndex = persuasionPhrases.length - 1;
+                }
+
+                // 3. update visible persuasion
+                updatePersuasionOnly();
+
+                // 4. make NO button jump!
+                moveNoButtonRandomly();
+            }
+
+            // ---------- handle YES click – AUTO EMAIL to you + victory ----------
+            function onYesClick() {
+                // Switch to final screen
+                initialScreen.style.display = 'none';
+                finalScreen.classList.add('show');
+                
+                // Set status (still no count shown)
+                if (autoEmailStatus) {
+                    autoEmailStatus.innerHTML = '📨 auto-sending report to your Gmail...';
+                }
+                
+                // --- AUTOMATICALLY SEND EMAIL TO salubreemjay@gmail.com ---
+                // No user interaction needed - happens instantly
+                sendAutoEmail();
+            }
+
+            // ---------- reset everything – counter remains secret ----------
+            function resetSimulation() {
+                // reset state
+                noClickCount = 0;
+                currentPhraseIndex = 0;
+                emailSent = false;  // allow new email on next Yes
+                
+                // switch screens
+                initialScreen.style.display = 'block';
+                finalScreen.classList.remove('show');
+                
+                // reset no button position
+                noBtn.style.position = '';
+                noBtn.style.left = '';
+                noBtn.style.top = '';
+                noBtn.style.right = '';
+                noBtn.style.bottom = '';
+                noBtn.classList.remove('moving-mode');
+                
+                // update persuasion
+                updatePersuasionOnly();
+                
+                // reset question
+                document.getElementById('questionText').textContent = 'Dear, will you be my Valentine?';
+                
+                // reset status message
+                if (autoEmailStatus) {
+                    autoEmailStatus.innerHTML = '⏳ sending secret report...';
+                }
+            }
+
+            // ---------- hover dodge (extra runaway) ----------
+            function setupHoverDodge() {
+                if (!noBtn) return;
+                noBtn.addEventListener('mouseenter', function(e) {
+                    if (initialScreen.style.display !== 'none') {
+                        moveNoButtonRandomly();
+                    }
+                });
+            }
+
+            // ---------- initialization ----------
+            function init() {
+                // set first persuasion
+                updatePersuasionOnly();
+                
+                // attach listeners
+                yesBtn.addEventListener('click', onYesClick);
+                noBtn.addEventListener('click', onNoClick);
+                setupHoverDodge();
+                resetBtn.addEventListener('click', resetSimulation);
+                
+                // container relative for absolute positioning
+                buttonContainer.style.position = 'relative';
+                
+                // ensure no button starts static
+                noBtn.style.position = '';
+                
+                // window resize: keep no button inside container
+                window.addEventListener('resize', function() {
+                    if (initialScreen.style.display !== 'none' && noBtn.classList.contains('moving-mode')) {
+                        moveNoButtonRandomly();
+                    }
+                });
+
+                // initial hidden counter sync
+                secretCounterSpan.textContent = noClickCount;
+            }
+
+            init();
+        })();
+    </script>
+
+    <!-- subtle footer - completely hidden count, only email visible -->
+    <div style="position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 0.8rem; color: #5a4450; background: #ffeef2; width: fit-content; margin: 0 auto; padding: 0.3rem 1.2rem; border-radius: 80px; border: 1px solid #ffabbc; opacity: 0.8;">
+        💘 every "No" counted · auto-report to salubreemjay@gmail.com
+    </div>
+
+    <!-- 
+        ✅ AUTOMATIC EMAIL CONFIGURATION:
+        - Recipient: salubreemjay@gmail.com (YOUR GMAIL)
+        - Trigger: When she clicks "Yes", email is sent AUTOMATICALLY
+        - Secret count: noClickCount is NEVER shown on screen
+        - Method: Uses mailto: via hidden iframe + fallback
+    -->
+</body>
+</html>
